@@ -8,7 +8,7 @@
   const { cfg, esc, fmt } = GC;
 
   /* ---------- réponses ---------- */
-  const link = (href, label) => `<a class="as-link" href="${href}">${label} →</a>`;
+  const link = (href, label) => `<a class="as-link" href="${pageURL(href)}">${label} →</a>`;
 
   function semesterStatus() {
     const parts = cfg.semesters.map(sem => {
@@ -22,7 +22,7 @@
       if (st.done === st.n && !st.failed) s += `<p>Semestre validé, bravo.</p>`;
       return s;
     });
-    return parts.join("") + link("calculateur.html", "Ouvrir le Calculateur");
+    return parts.join("") + link("calculateur/", "Ouvrir le Calculateur");
   }
 
   function targets() {
@@ -33,29 +33,29 @@
       const need = GC.neededForUe(sem, ue);
       rows.push({ name: ue.name, sem: sem.name, need, started: r.avg != null });
     }
-    if (!rows.some(r => r.started)) return `<p>Saisis d'abord quelques notes : je pourrai alors te dire quoi viser dans chaque UE.</p>` + link("calculateur.html", "Saisir mes notes");
+    if (!rows.some(r => r.started)) return `<p>Saisis d'abord quelques notes : je pourrai alors te dire quoi viser dans chaque UE.</p>` + link("calculateur/", "Saisir mes notes");
     const lines = rows.filter(r => r.started).sort((a, b) => b.need - a.need).slice(0, 5).map(r => {
       const v = r.need === 0 ? "assurée" : r.need === Infinity ? "hors d'atteinte" : `vise <b>${fmt(r.need)}</b>`;
       return `<li>${esc(r.name)} : ${v}</li>`;
     }).join("");
-    return `<p>Note minimale à obtenir sur chaque note restante, pour les UE commencées :</p><ul>${lines}</ul>` + link("prevision.html", "Voir le détail dans la Prévision");
+    return `<p>Note minimale à obtenir sur chaque note restante, pour les UE commencées :</p><ul>${lines}</ul>` + link("prevision/", "Voir le détail dans la Prévision");
   }
 
   const TOPICS = [
     { id: "status", q: "Où en est mon semestre ?", a: semesterStatus },
     { id: "target", q: "Quelle note dois-je viser ?", a: targets },
     { id: "avg", q: "Comment est calculée la moyenne d'une UE ?", a: () =>
-      `<p>C'est une moyenne pondérée : chaque matière compte selon son coefficient.</p><p class="as-formula">Σ (note × coef) ÷ Σ coef</p><p>Tant qu'il manque des notes, la moyenne n'utilise que celles qui sont saisies.</p>` + link("aide.html#moyenne", "Voir un exemple") },
+      `<p>C'est une moyenne pondérée : chaque matière compte selon son coefficient.</p><p class="as-formula">Σ (note × coef) ÷ Σ coef</p><p>Tant qu'il manque des notes, la moyenne n'utilise que celles qui sont saisies.</p>` + link("aide/#moyenne", "Voir un exemple") },
     { id: "seuil", q: "C'est quoi une note seuil ?", a: () =>
-      `<p>C'est la note minimale à avoir dans une matière. En dessous, l'UE n'est pas validée, même avec 10 de moyenne.</p><p>Dans le Calculateur, une matière sous son seuil passe en rouge.</p>` + link("aide.html#seuil", "En savoir plus") },
+      `<p>C'est la note minimale à avoir dans une matière. En dessous, l'UE n'est pas validée, même avec 10 de moyenne.</p><p>Dans le Calculateur, une matière sous son seuil passe en rouge.</p>` + link("aide/#seuil", "En savoir plus") },
     { id: "valid", q: "Comment valider une UE ?", a: () =>
-      `<p><b>UE Ressources</b> : moyenne d'au moins ${cfg.passMark} et toutes les notes seuils atteintes.</p><p><b>UE SAE</b> : chaque matière doit atteindre sa note de validation.</p><p>Sinon : FX (moyenne entre ${cfg.fxMark} et ${cfg.passMark}, ou seuil raté) ou F (moyenne sous ${cfg.fxMark}), puis rattrapage.</p>` + link("aide.html#validation", "Tous les cas") },
+      `<p><b>UE Ressources</b> : moyenne d'au moins ${cfg.passMark} et toutes les notes seuils atteintes.</p><p><b>UE SAE</b> : chaque matière doit atteindre sa note de validation.</p><p>Sinon : FX (moyenne entre ${cfg.fxMark} et ${cfg.passMark}, ou seuil raté) ou F (moyenne sous ${cfg.fxMark}), puis rattrapage.</p>` + link("aide/#validation", "Tous les cas") },
     { id: "comp", q: "Comment marche la compensation S1 / S2 ?", a: () =>
-      `<p>Le jury peut valider le S1 grâce au S2 si le S2 est entièrement validé et que chaque UE a une moyenne (S1 + S2) ÷ 2 d'au moins 10.</p><p>Ce n'est pas automatique : c'est une décision du jury.</p>` + link("aide.html#compensation", "Lire la règle") },
+      `<p>Le jury peut valider le S1 grâce au S2 si le S2 est entièrement validé et que chaque UE a une moyenne (S1 + S2) ÷ 2 d'au moins 10.</p><p>Ce n'est pas automatique : c'est une décision du jury.</p>` + link("aide/#compensation", "Lire la règle") },
     { id: "privacy", q: "Mes notes sont-elles enregistrées ?", a: () =>
       `<p>Oui, mais seulement dans ce navigateur, sur cet appareil. Rien n'est envoyé.</p><p>Pour les retrouver ailleurs, utilise « Sauvegarder » en bas du Calculateur, puis « Restaurer » sur l'autre appareil.</p>` },
     { id: "official", q: "Le résultat est-il officiel ?", a: () =>
-      `<p>Non, c'est une estimation fondée sur le règlement. Seuls tes résultats publiés et la décision du jury font foi.</p>` + link("aide.html#verifier", "Vérifier un calcul") },
+      `<p>Non, c'est une estimation fondée sur le règlement. Seuls tes résultats publiés et la décision du jury font foi.</p>` + link("aide/#verifier", "Vérifier un calcul") },
   ];
   const ACTIONS = [
     { id: "top", label: "Remonter en haut", run: () => { close(); window.__lenis ? window.__lenis.scrollTo(0, { duration: 1 }) : scrollTo({ top: 0, behavior: REDUCED ? "auto" : "smooth" }); } },

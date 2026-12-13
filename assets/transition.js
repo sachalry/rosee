@@ -87,7 +87,8 @@
     if (!a || a.target || a.hasAttribute("download")) return;
     const url = new URL(a.href, location.href);
     if (url.protocol !== location.protocol || url.host !== location.host || !/\.html$|\/$/.test(url.pathname)) return;
-    if (url.pathname === location.pathname) return; // même page (ancre) : pas de marée
+    const bare = (p) => p.replace(/index\.html$/, "");
+    if (bare(url.pathname) === bare(location.pathname)) return; // même page (ancre) : pas de marée
     e.preventDefault();
     if (leaving) { leaving.progress(1); return; }
     try { sessionStorage.setItem(KEY, "1"); } catch {}

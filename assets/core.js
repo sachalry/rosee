@@ -1,6 +1,20 @@
 "use strict";
 /* rosée — moteur de calcul, composants graphiques, motion et tutoriel (partagé par toutes les pages). */
 
+/* Racine du site, déduite de l'emplacement de ce fichier (assets/core.js) : les liens marchent
+   depuis n'importe quelle page, en ligne comme en fichier local. En local (file://) un dossier
+   ne s'ouvre pas tout seul sur son index.html : on l'ajoute. */
+const ROOT = new URL("../", document.currentScript.src).href;
+const LOCAL = location.protocol === "file:";
+function pageURL(p = "") {
+  const [path, hash] = p.split("#");
+  return ROOT + path + (LOCAL && (!path || path.endsWith("/")) ? "index.html" : "") + (hash ? "#" + hash : "");
+}
+if (LOCAL) document.querySelectorAll("a[href]").forEach(a => {
+  const u = new URL(a.href);
+  if (u.protocol === "file:" && u.pathname.endsWith("/")) { u.pathname += "index.html"; a.href = u.href; }
+});
+
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 if (window.gsap) {
   gsap.defaults({ ease: "power3.out", duration: 0.4 });
@@ -261,15 +275,15 @@ function toast(msg) {
 (function layout() {
   const page = document.body.dataset.page;
   const links = [
-    ["index.html", "home", "Accueil", "home"],
-    ["calculateur.html", "calc", "Calculateur", "calc"],
-    ["prevision.html", "predict", "Prévision", "target"],
-    ["aide.html", "help", "Aide", "help"],
+    [pageURL(""), "home", "Accueil", "home"],
+    [pageURL("calculateur/"), "calc", "Calculateur", "calc"],
+    [pageURL("prevision/"), "predict", "Prévision", "target"],
+    [pageURL("aide/"), "help", "Aide", "help"],
   ];
   const header = document.createElement("header");
   header.className = "site-header";
   header.innerHTML = `<div class="bar glass-1">
-    <a class="brand" href="index.html" aria-label="rosée, accueil">${logoSVG(22)}<span>rosée</span></a>
+    <a class="brand" href="${pageURL("")}" aria-label="rosée, accueil">${logoSVG(22)}<span>rosée</span></a>
     <nav class="site-nav" aria-label="Navigation principale">${links.map(([href, id, label, ic]) =>
       `<a href="${href}"${id === page ? ' aria-current="page"' : ""}>${icon(ic)}<span>${label}</span></a>`).join("")}</nav></div>`;
   document.body.prepend(header);

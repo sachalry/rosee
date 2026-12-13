@@ -24,9 +24,9 @@ rosée applique ces règles à ta place. Tu saisis les notes que tu as déjà, e
 | Page | Ce qu'elle fait |
 |---|---|
 | **Accueil** (`index.html`) | Présente le site et ses règles en un coup d'œil |
-| **Calculateur** (`calculateur.html`) | Saisie des notes par semestre : moyenne de chaque UE, notes seuils, statut (validée, FX, F) et ECTS. Un onglet *Année* apparaît dès qu'il y a deux semestres |
-| **Prévision** (`prevision.html`) | Note minimale à obtenir sur chaque note manquante pour valider chaque UE |
-| **Aide** (`aide.html`) | Explication de chaque calcul avec des exemples à refaire à la main, plus une FAQ |
+| **Calculateur** (`calculateur/`) | Saisie des notes par semestre : moyenne de chaque UE, notes seuils, statut (validée, FX, F) et ECTS. Un onglet *Année* apparaît dès qu'il y a deux semestres |
+| **Prévision** (`prevision/`) | Note minimale à obtenir sur chaque note manquante pour valider chaque UE |
+| **Aide** (`aide/`) | Explication de chaque calcul avec des exemples à refaire à la main, plus une FAQ |
 
 Et aussi :
 - **Graphiques**
@@ -47,7 +47,7 @@ Et aussi :
 
 ## Lancer en local
 
-Aucune installation : ouvre `index.html` dans un navigateur.
+Aucune installation : ouvre `index.html` dans un navigateur. En local, les liens pointent vers `dossier/index.html` ; une fois en ligne, ils restent courts (`/calculateur/`).
 
 Pour un rendu identique à la mise en ligne, sers le dossier :
 ```bash
@@ -61,7 +61,7 @@ Le site est 100 % statique : n'importe quel hébergeur convient (GitHub Pages, N
 
 Publie uniquement ces fichiers :
 ```
-index.html  calculateur.html  prevision.html  aide.html  config.js  assets/
+index.html  calculateur/  prevision/  aide/  config.js  assets/
 ```
 Ne publie pas `tools/`, les CSV ni le PDF du règlement.
 
@@ -88,7 +88,7 @@ Les étudiants ne peuvent pas modifier la configuration : `config.js` est servi 
 
 Chaque lien vers un fichier porte un numéro de version (`?v=…`). Après toute modification, change-le dans les 4 pages pour que les navigateurs ne gardent pas les anciens fichiers en cache :
 ```bash
-sed -i 's/?v=[0-9a-z]*/?v=NOUVELLE_VERSION/g' *.html
+sed -i 's/?v=[0-9a-z]*/?v=NOUVELLE_VERSION/g' index.html */index.html
 ```
 
 ## Règles appliquées
@@ -106,7 +106,10 @@ Le détail, avec des exemples, est sur la page Aide.
 ## Structure
 
 ```
-├── index.html, calculateur.html, prevision.html, aide.html
+├── index.html             # accueil
+├── calculateur/index.html
+├── prevision/index.html
+├── aide/index.html
 ├── config.js              # maquette générée : UE, ECUE, coefficients, seuils
 ├── assets/
 │   ├── core.js            # moteur de calcul, stockage, composants partagés
