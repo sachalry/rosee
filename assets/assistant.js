@@ -58,7 +58,7 @@
       `<p>Non, c'est une estimation fondée sur le règlement. Seuls tes résultats publiés et la décision du jury font foi.</p>` + link("aide/#verifier", "Vérifier un calcul") },
   ];
   const ACTIONS = [
-    { id: "top", label: "Remonter en haut", run: () => { close(); window.__lenis ? window.__lenis.scrollTo(0, { duration: 1 }) : scrollTo({ top: 0, behavior: REDUCED ? "auto" : "smooth" }); } },
+    { id: "top", label: "Remonter en haut", run: () => { close(); window.__lenis ? window.__lenis.scrollTo(0, { duration: 1 }) : scrollTo({ top: 0, behavior: "smooth" }); } },
     { id: "tuto", label: "Revoir le tutoriel", run: () => { close(); Tutorial.open(); } },
   ];
 
@@ -94,7 +94,7 @@
     b.innerHTML = html;
     log.append(b);
     log.scrollTop = log.scrollHeight;
-    if (window.gsap && !REDUCED) gsap.from(b, { y: 10, opacity: 0, duration: .3, ease: "power2.out" });
+    if (window.gsap) gsap.from(b, { y: 10, opacity: 0, duration: .3, ease: "power2.out" });
     return b;
   }
 
@@ -112,7 +112,7 @@
       bubble("bot", t.a());
       busy = false;
       if (asked.size === TOPICS.length) { asked.clear(); drawChips(); }
-    }, REDUCED ? 0 : 550);
+    }, 550);
   }
 
   chips.addEventListener("click", (e) => {
@@ -130,7 +130,7 @@
       bubble("bot", `<p>Bonjour ! Je réponds aux questions les plus fréquentes sur tes notes. Choisis-en une ci-dessous.</p>`);
       drawChips();
     }
-    if (window.gsap && !REDUCED) gsap.fromTo(panel, { y: 16, opacity: 0, scale: .97, transformOrigin: "100% 100%" }, { y: 0, opacity: 1, scale: 1, duration: .35, ease: "power3.out" });
+    if (window.gsap) gsap.fromTo(panel, { y: 16, opacity: 0, scale: .97, transformOrigin: "100% 100%" }, { y: 0, opacity: 1, scale: 1, duration: .35, ease: "power3.out" });
     panel.querySelector(".as-chip")?.focus();
   }
   function close() {
@@ -138,7 +138,7 @@
     btn.setAttribute("aria-expanded", "false");
     btn.classList.remove("is-open");
     const done = () => { panel.hidden = true; };
-    if (window.gsap && !REDUCED) gsap.to(panel, { y: 12, opacity: 0, scale: .97, duration: .2, ease: "power1.in", onComplete: done }); else done();
+    if (window.gsap) gsap.to(panel, { y: 12, opacity: 0, scale: .97, duration: .2, ease: "power1.in", onComplete: done }); else done();
   }
 
   btn.addEventListener("click", () => (panel.hidden ? open() : close()));

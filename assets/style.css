@@ -415,4 +415,3 @@ html.intro body, html.tide body { visibility: hidden; }
   .prose section { padding: 1.3rem; }
   .tuto-card { padding: 1.5rem; }
 }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }

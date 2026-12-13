@@ -37,7 +37,7 @@ Et aussi :
 - **Assistant** dans la goutte en bas à droite : questions toutes prêtes, réponses calculées à partir de tes notes.
 - **Tutoriel** à la première visite. On peut le revoir depuis l'assistant ou la page Aide.
 - **Sauvegarder / Restaurer** : un fichier pour retrouver ses notes sur un autre appareil.
-- **Accessible** : thème clair et sombre, respect de « réduire les animations » et « réduire la transparence », navigation au clavier.
+- **Accessible** : thème clair et sombre, respect de « réduire la transparence », navigation au clavier.
 
 ## Confidentialité
 

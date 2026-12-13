@@ -1,6 +1,6 @@
 "use strict";
 /* rosée — écran d'ouverture « Perles de rosée ».
-   Joué une seule fois par session (à l'ouverture du site), jamais avec « réduire les animations ».
+   Joué une seule fois par session (à l'ouverture du site).
    Déroulé : les gouttelettes se condensent → glissent et fusionnent → la masse prend la forme de la goutte
    → le contour se dessine et l'eau se pose sur le 10/20 → le nom apparaît → une onde découvre la page. */
 (() => {

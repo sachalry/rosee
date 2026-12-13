@@ -15,13 +15,12 @@ if (LOCAL) document.querySelectorAll("a[href]").forEach(a => {
   if (u.protocol === "file:" && u.pathname.endsWith("/")) { u.pathname += "index.html"; a.href = u.href; }
 });
 
-const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 if (window.gsap) {
   gsap.defaults({ ease: "power3.out", duration: 0.4 });
   if (window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
   if (window.SplitText) gsap.registerPlugin(SplitText);
 }
-const tween = (target, vars) => (window.gsap ? gsap.to(target, REDUCED ? { ...vars, duration: 0, delay: 0 } : vars) : null);
+const tween = (target, vars) => (window.gsap ? gsap.to(target, vars) : null);
 
 /* ---------- stockage sûr ---------- */
 const store = {
@@ -165,7 +164,7 @@ function logoSVG(size = 20) {
 
 /* Survol du logo : l'eau ondule et monte un peu, puis revient se poser sur le 10/20. */
 function bindLogoHover(link) {
-  if (!window.gsap || REDUCED || !link) return;
+  if (!window.gsap || !link) return;
   const level = link.querySelector(".logo-level"), water = link.querySelector(".logo-water");
   if (!level || !water) return;
   const st = { a: 0, y: 62 };
@@ -207,7 +206,7 @@ function setDrop(svg, avg, t) {
   if (window.gsap) tween(water, { y, duration: 0.9, ease: "sine.inOut" });
   else water.setAttribute("transform", `translate(0 ${y})`);
   const wave = svg.querySelector(".drop-wave");
-  if (window.gsap && !REDUCED && !wave._t) wave._t = gsap.to(wave, { x: 50, duration: 3.4 + Math.random(), ease: "none", repeat: -1 });
+  if (window.gsap && !wave._t) wave._t = gsap.to(wave, { x: 50, duration: 3.4 + Math.random(), ease: "none", repeat: -1 });
 }
 
 /* Chiffres qui montent vers leur valeur. */
@@ -255,7 +254,7 @@ function setBar(el, value, { below = false, target = null, label = "" } = {}) {
 
 /* ---------- onde au clic ---------- */
 document.addEventListener("pointerdown", (e) => {
-  const b = e.target.closest?.(".btn"); if (!b || REDUCED || !window.gsap) return;
+  const b = e.target.closest?.(".btn"); if (!b || !window.gsap) return;
   const r = b.getBoundingClientRect(), s = document.createElement("span");
   s.className = "ripple"; s.style.left = e.clientX - r.left + "px"; s.style.top = e.clientY - r.top + "px";
   b.append(s);
@@ -301,7 +300,7 @@ function toast(msg) {
   bg.className = "ambient"; bg.setAttribute("aria-hidden", "true");
   bg.innerHTML = `<span class="am a"></span><span class="am b"></span><span class="am c"></span>`;
   document.body.prepend(bg);
-  if (window.gsap && !REDUCED) {
+  if (window.gsap) {
     gsap.to(".am.a", { x: "6vw", y: "4vh", duration: 18, ease: "sine.inOut", yoyo: true, repeat: -1 });
     gsap.to(".am.b", { x: "-5vw", y: "6vh", duration: 22, ease: "sine.inOut", yoyo: true, repeat: -1 });
   }
@@ -340,7 +339,7 @@ function toast(msg) {
   }
   // l'eau ondule pendant le défilement, puis se calme
   function stir() {
-    if (!window.gsap || REDUCED) return;
+    if (!window.gsap) return;
     if (!drift) drift = gsap.to(water, { x: 50, duration: 1.2, ease: "none", repeat: -1 });
     gsap.to(st, { a: 6, duration: .25, overwrite: true, onUpdate: () => water.setAttribute("d", logoWave(st.a)) });
     clearTimeout(calm);
@@ -359,7 +358,7 @@ function toast(msg) {
 const onReveal = (fn) => (window.__roseeCover ? addEventListener("rosee:reveal", fn, { once: true }) : fn());
 const afterIntro = (fn) => (window.__roseeIntro ? addEventListener("rosee:intro-done", fn, { once: true }) : fn());
 function reveal(root = document) {
-  if (!window.gsap || REDUCED) return;
+  if (!window.gsap) return;
   const els = root.querySelectorAll("[data-reveal]");
   const t = gsap.from(els, { y: 18, opacity: 0, duration: 0.6, stagger: 0.06, clearProps: "transform,opacity", paused: !!window.__roseeCover });
   if (window.__roseeCover) onReveal(() => t.play());
@@ -396,13 +395,13 @@ const Tutorial = (() => {
     el.querySelector('[data-a="next"]').textContent = last ? "Commencer" : "Suivant";
     const d = body.querySelector(".drop");
     if (d) { setDrop(d, null, "ok"); setTimeout(() => setDrop(d, s.v === "gauge" ? 13 : 10, "ok"), 150); }
-    if (window.gsap && !REDUCED) gsap.from(body.children, { x: 24 * dir, opacity: 0, duration: 0.45, stagger: 0.05 });
+    if (window.gsap) gsap.from(body.children, { x: 24 * dir, opacity: 0, duration: 0.45, stagger: 0.05 });
   }
 
   function close() {
     store.set(KEY, "1");
     const done = () => { el?.remove(); el = null; };
-    if (window.gsap && !REDUCED) gsap.to(el, { opacity: 0, duration: 0.25, onComplete: done }); else done();
+    if (window.gsap) gsap.to(el, { opacity: 0, duration: 0.25, onComplete: done }); else done();
   }
 
   function open() {
@@ -425,11 +424,11 @@ const Tutorial = (() => {
     el.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
     document.body.append(el);
     render(1);
-    if (window.gsap && !REDUCED) gsap.from(el.querySelector(".tuto-card"), { y: 30, scale: 0.97, opacity: 0, duration: 0.5 });
+    if (window.gsap) gsap.from(el.querySelector(".tuto-card"), { y: 30, scale: 0.97, opacity: 0, duration: 0.5 });
     el.querySelector('[data-a="next"]').focus();
   }
 
-  if (!store.get(KEY)) window.addEventListener("load", () => afterIntro(() => setTimeout(open, REDUCED ? 0 : 400)));
+  if (!store.get(KEY)) window.addEventListener("load", () => afterIntro(() => setTimeout(open, 400)));
   return { open };
 })();
 

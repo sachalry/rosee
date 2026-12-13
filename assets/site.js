@@ -2,7 +2,7 @@
 /* Pages éditoriales (Accueil, Aide) : défilement fluide, titres en mots, apparitions au défilement. */
 (() => {
   const g = window.gsap;
-  if (g && window.Lenis && !REDUCED) {
+  if (g && window.Lenis) {
     const lenis = new Lenis({ lerp: 0.12 });
     window.__lenis = lenis;
     if (window.ScrollTrigger) lenis.on("scroll", ScrollTrigger.update);
@@ -14,7 +14,7 @@
     }));
   }
 
-  if (g && !REDUCED) {
+  if (g) {
     // Les états de départ sont posés tout de suite (page encore couverte), l'animation part à la découverte.
     const intro = g.timeline({ paused: true });
     intro.from("[data-intro]", { y: 16, opacity: 0, duration: 0.7, stagger: 0.08, clearProps: "transform,opacity" }, 0.2);
@@ -49,8 +49,8 @@
       setDrop(d, v, GC.tone(st)); countTo(num, v); pill.innerHTML = GC.pill(st);
     };
     setDrop(d, null, "ok");
-    setTimeout(step, REDUCED ? 0 : 500);
-    if (!REDUCED) setInterval(step, 3600);
+    setTimeout(step, 500);
+    setInterval(step, 3600);
   }
 
   /* Aide : surligne la section lue dans le sommaire. */

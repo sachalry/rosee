@@ -2,12 +2,11 @@
 /* rosée — transition « Marée » entre les pages.
    Au clic sur un lien interne, une vague de rosée monte et recouvre l'écran, puis on change de page.
    La nouvelle page s'ouvre couverte et la vague finit de monter pour la découvrir.
-   Rien avec « réduire les animations ». Un clic pendant la sortie la termine tout de suite. */
+   Un clic pendant la sortie la termine tout de suite. */
 (() => {
   const root = document.documentElement;
   const KEY = "rosee.tide";
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!window.gsap || reduced) { root.classList.remove("tide"); return; }
+  if (!window.gsap) { root.classList.remove("tide"); return; }
 
   const css = getComputedStyle(root);
   const col = (n, d) => (css.getPropertyValue(n).trim() || d);
