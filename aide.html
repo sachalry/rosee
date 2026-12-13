@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aide · rosée</title>
+<meta name="theme-color" content="#eef4f2">
+<link rel="icon" href="assets/favicon.svg?v=20261213i" type="image/svg+xml">
+<script>(function(){var h=document.documentElement;try{var m=matchMedia("(prefers-reduced-motion: reduce)").matches;if(!m&&!sessionStorage.getItem("rosee.intro"))h.classList.add("intro");else if(!m&&sessionStorage.getItem("rosee.tide")==="1")h.classList.add("tide")}catch(e){}setTimeout(function(){h.classList.remove("intro","tide")},4000)})();</script>
+<link rel="stylesheet" href="assets/style.css?v=20261213i">
+</head>
+<body data-page="help">
+<main>
+  <div class="page-head">
+    <span class="kicker" data-intro>Aide</span>
+    <h1 data-split>Comprendre chaque calcul</h1>
+    <p data-intro>Tout ce que rosée affiche suit le règlement pédagogique. Voici comment, avec des exemples pour vérifier par toi-même.</p>
+  </div>
+
+  <div class="help">
+    <nav class="toc glass-2" aria-label="Sommaire">
+      <a href="#lire">Lire les graphiques</a>
+      <a href="#structure">Comment c'est organisé</a>
+      <a href="#moyenne">Moyenne d'une UE</a>
+      <a href="#seuil">Notes seuils</a>
+      <a href="#validation">Valider une UE</a>
+      <a href="#semestre">Semestre et ECTS</a>
+      <a href="#prevision">La prévision</a>
+      <a href="#compensation">Compensation S1 / S2</a>
+      <a href="#verifier">Vérifier un résultat</a>
+      <a href="#faq">Questions fréquentes</a>
+      <button class="btn" type="button" onclick="Tutorial.open()">Revoir le tutoriel</button>
+    </nav>
+
+    <div class="prose" data-scroll>
+      <section class="glass-2" id="lire">
+        <h2>Lire les graphiques</h2>
+        <h3>La goutte</h3>
+        <p>Chaque UE a sa goutte. L'eau monte avec la moyenne, de 0 en bas à 20 en haut. <strong>Le pointillé marque le 10</strong> : quand l'eau le dépasse, la moyenne est suffisante. La couleur de l'eau indique le statut : vert si validée ou en bonne voie, orange en rattrapage, rouge si une note seuil bloque.</p>
+        <h3>La barre de note</h3>
+        <div class="ex-chart" aria-hidden="true">
+          <div class="meta">Exemple : 13,5/20, seuil à 7</div>
+          <div class="gb" style="max-width:none"><span class="gb-fill" style="width:67.5%"></span><span class="gb-pass"></span><span class="gb-seuil" style="left:35%"></span></div>
+          <div class="meta" style="margin-top:.6rem">Exemple : 5/20, sous le seuil</div>
+          <div class="gb is-below" style="max-width:none"><span class="gb-fill" style="width:25%"></span><span class="gb-pass"></span><span class="gb-seuil" style="left:35%"></span></div>
+          <div class="meta" style="margin-top:.6rem">Prévision : objectif de 12 (hachuré)</div>
+          <div class="gb" style="max-width:none"><span class="gb-target" style="width:60%"></span><span class="gb-pass"></span></div>
+        </div>
+        <p>Sous chaque matière, une barre de 0 à 20. Le pointillé est le 10, le trait rouge la note seuil. Dans la Prévision, la partie hachurée montre la note à viser.</p>
+        <h3>La barre des ECTS</h3>
+        <p>En haut de chaque semestre, une barre découpée en UE, chacune large de ses ECTS : vert pour les crédits acquis, bleu pour ceux en cours, orange pour ceux à rattraper. Survole un segment pour voir le détail.</p>
+      </section>
+
+      <section class="glass-2" id="structure">
+        <h2>Comment c'est organisé</h2>
+        <p>Une année compte <strong>deux semestres</strong>. Chaque semestre est découpé en <strong>UE</strong> (unités d'enseignement), et chaque UE regroupe plusieurs <strong>ECUE</strong> : les matières qui reçoivent une note.</p>
+        <p>Ce sont les UE qui se valident et qui rapportent les crédits ECTS. Une matière seule ne se valide pas : elle compte dans son UE.</p>
+      </section>
+
+      <section class="glass-2" id="moyenne">
+        <h2>Moyenne d'une UE</h2>
+        <p>Chaque matière a un <strong>coefficient</strong>. La moyenne de l'UE est la moyenne pondérée de ses matières :</p>
+        <p class="formula">moyenne UE = Σ (note × coef) ÷ Σ coef</p>
+        <h3>Exemple</h3>
+        <p>Maths 12 (coef 3), Algorithmique 14 (coef 2), Informatique 10 (coef 1) :</p>
+        <p class="formula">(12×3 + 14×2 + 10×1) ÷ (3+2+1) = 74 ÷ 6 = 12,33</p>
+        <p>Tant qu'une note manque, rosée calcule la moyenne avec <strong>les seules notes saisies</strong>. Elle est donc provisoire.</p>
+      </section>
+
+      <section class="glass-2" id="seuil">
+        <h2>Notes seuils</h2>
+        <p>Une note seuil est le <strong>minimum obligatoire</strong> dans une matière. En dessous, l'UE n'est pas validée, quelle que soit sa moyenne.</p>
+        <h3>Exemple, avec un seuil de 7</h3>
+        <p>Maths 15, Algorithmique 13, Informatique 5, mêmes coefficients. Moyenne : 11. Pourtant l'UE n'est pas validée, car 5 est sous le seuil de 7. Dans le calculateur, la matière passe en rouge et la goutte aussi.</p>
+      </section>
+
+      <section class="glass-2" id="validation">
+        <h2>Valider une UE</h2>
+        <h3>UE Ressources</h3>
+        <p>Deux conditions, toutes les deux obligatoires :</p>
+        <ol><li>une moyenne pondérée d'au moins <strong>10</strong> ;</li><li>chaque matière au-dessus de sa note seuil.</li></ol>
+        <h3>UE SAE (projets)</h3>
+        <p>Chaque matière de l'UE doit atteindre sa note de validation. Une bonne moyenne globale ne suffit pas.</p>
+        <h3>Les statuts affichés</h3>
+        <ul>
+          <li><strong>Validée</strong> : toutes les notes sont saisies et les conditions sont remplies.</li>
+          <li><strong>En cours</strong> : il manque encore des notes.</li>
+          <li><strong>Sous un seuil</strong> : il manque des notes, mais une matière est déjà sous sa note seuil.</li>
+          <li><strong>Rattrapage · FX</strong> : non validée, avec une moyenne entre 8 et 10, ou une note seuil ratée.</li>
+          <li><strong>Rattrapage · F</strong> : non validée, avec une moyenne sous 8.</li>
+        </ul>
+        <p>Les grades A à E dépendent du classement de la promotion : rosée ne peut pas les calculer.</p>
+      </section>
+
+      <section class="glass-2" id="semestre">
+        <h2>Semestre et ECTS</h2>
+        <p>Chaque UE validée rapporte ses crédits ECTS. Un semestre vaut <strong>30 ECTS</strong> et n'est validé que si <strong>toutes</strong> ses UE le sont.</p>
+        <p>Une UE non validée passe en rattrapage (seconde session). Une UE validée reste acquise.</p>
+      </section>
+
+      <section class="glass-2" id="prevision">
+        <h2>La prévision</h2>
+        <p>Pour chaque UE, rosée cherche la <strong>plus petite note</strong> qui, obtenue sur toutes les notes restantes, permet de valider l'UE : moyenne d'au moins 10 et toutes les notes seuils atteintes.</p>
+        <h3>Exemple</h3>
+        <p>Une UE avec Maths 8 (coef 2) déjà connue, et Physique (coef 1) à venir, seuil 7. Il faut :</p>
+        <p class="formula">(8×2 + x×1) ÷ 3 ≥ 10  ⇒  x ≥ 14</p>
+        <p>et x ≥ 7 pour le seuil. rosée affiche donc <strong>14</strong>.</p>
+        <p>C'est un objectif uniforme : tu peux compenser une note plus faible par une plus forte ailleurs dans la même UE. Saisis une note hypothétique pour voir l'objectif des autres se recalculer.</p>
+        <ul>
+          <li><strong>Assurée</strong> : même avec 0 partout, l'UE est validée.</li>
+          <li><strong>Exigeant</strong> : il faut plus de 16 en moyenne sur ce qui reste.</li>
+          <li><strong>Hors d'atteinte</strong> : même avec 20 partout, c'est impossible en première session.</li>
+        </ul>
+      </section>
+
+      <section class="glass-2" id="compensation">
+        <h2>Compensation S1 / S2</h2>
+        <p>En première année, le jury peut valider le S1 grâce aux résultats du S2, à trois conditions :</p>
+        <ol><li>le S2 est entièrement validé ;</li><li>pour chaque UE, la moyenne (S1 + S2) ÷ 2 est d'au moins 10 ;</li><li>cela permet de valider tout le S1.</li></ol>
+        <p>Ce n'est pas automatique : c'est une décision du jury. L'onglet « Année » du calculateur, disponible quand les deux semestres sont publiés, indique si les conditions sont réunies.</p>
+      </section>
+
+      <section class="glass-2" id="verifier">
+        <h2>Vérifier un résultat</h2>
+        <ol>
+          <li>Récupère tes notes et les coefficients officiels sur Auriga (syllabus, bulletin).</li>
+          <li>Vérifie que les coefficients et seuils affichés sous chaque matière correspondent.</li>
+          <li>Refais la moyenne de l'UE avec la formule ci-dessus : tu dois retrouver le même résultat, arrondi au centième.</li>
+          <li>Contrôle chaque matière par rapport à sa note seuil.</li>
+        </ol>
+        <p>En cas d'écart avec un document officiel, c'est le document officiel qui fait foi. Signale-le pour que la maquette soit corrigée.</p>
+      </section>
+
+      <section class="glass-2" id="faq">
+        <h2>Questions fréquentes</h2>
+        <div>
+          <details><summary>Où sont stockées mes notes ?</summary><p>Uniquement dans ton navigateur, sur cet appareil. Rien n'est envoyé. Utilise « Sauvegarder » dans le calculateur pour les transférer ailleurs.</p></details>
+          <details><summary>J'ai plus de 10 de moyenne, pourquoi mon UE n'est pas validée ?</summary><p>Une matière est probablement sous sa note seuil. Elle apparaît en rouge dans l'UE.</p></details>
+          <details><summary>Les coefficients ne correspondent pas aux miens.</summary><p>La maquette est mise à jour à chaque semestre. Si un coefficient diffère du syllabus officiel, signale-le à la personne qui gère le site.</p></details>
+          <details><summary>Une note de rattrapage, je la mets où ?</summary><p>Remplace la note de la matière concernée par ta note de rattrapage, selon les règles annoncées par l'école.</p></details>
+          <details><summary>Puis-je saisir des demi-points ?</summary><p>Oui, avec une virgule ou un point : 12,5 ou 12.5.</p></details>
+          <details><summary>Le résultat affiché est-il officiel ?</summary><p>Non. C'est une estimation fondée sur le règlement. Seuls tes résultats publiés et la décision du jury font foi.</p></details>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+<script src="assets/vendor/gsap.min.js?v=20261213i"></script>
+<script src="assets/loader.js?v=20261213i"></script>
+<script src="assets/transition.js?v=20261213i"></script>
+<script src="assets/vendor/ScrollTrigger.min.js?v=20261213i"></script>
+<script src="assets/vendor/SplitText.min.js?v=20261213i"></script>
+<script src="assets/vendor/lenis.min.js?v=20261213i"></script>
+<script src="config.js?v=20261213i"></script>
+<script src="assets/core.js?v=20261213i"></script>
+<script src="assets/assistant.js?v=20261213i"></script>
+<script src="assets/site.js?v=20261213i"></script>
+</body>
+</html>

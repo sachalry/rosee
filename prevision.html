@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prévision · rosée</title>
+<meta name="theme-color" content="#eef4f2">
+<link rel="icon" href="assets/favicon.svg?v=20261213i" type="image/svg+xml">
+<script>(function(){var h=document.documentElement;try{var m=matchMedia("(prefers-reduced-motion: reduce)").matches;if(!m&&!sessionStorage.getItem("rosee.intro"))h.classList.add("intro");else if(!m&&sessionStorage.getItem("rosee.tide")==="1")h.classList.add("tide")}catch(e){}setTimeout(function(){h.classList.remove("intro","tide")},4000)})();</script>
+<link rel="stylesheet" href="assets/style.css?v=20261213i">
+</head>
+<body data-page="predict">
+<main>
+  <div class="page-head">
+    <span class="kicker">Prévision</span>
+    <h1>Ce qu'il te faut pour valider</h1>
+    <p>Saisis les notes que tu as déjà. Pour les autres, rosée calcule la note minimale à viser dans chaque UE. Ce sont les mêmes notes que dans le Calculateur.</p>
+  </div>
+  <div class="tabs" id="tabs" role="tablist" aria-label="Semestre"></div>
+  <div id="view"></div>
+</main>
+<script src="assets/vendor/gsap.min.js?v=20261213i"></script>
+<script src="assets/loader.js?v=20261213i"></script>
+<script src="assets/transition.js?v=20261213i"></script>
+<script src="config.js?v=20261213i"></script>
+<script src="assets/core.js?v=20261213i"></script>
+<script src="assets/assistant.js?v=20261213i"></script>
+<script src="assets/calculateur.js?v=20261213i"></script>
+<script src="assets/prevision.js?v=20261213i"></script>
+</body>
+</html>

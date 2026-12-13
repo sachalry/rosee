@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 124">
+  <style>
+    .edge { stroke: #0f2a2e; } .water { fill: #1f6b5c; }
+    @media (prefers-color-scheme: dark) { .edge { stroke: #ffffff; } .water { fill: #5cc0a8; } }
+  </style>
+  <clipPath id="c"><path d="M50 4C50 4 12 50 12 81a38 38 0 0 0 76 0C88 50 50 4 50 4Z"/></clipPath>
+  <g clip-path="url(#c)"><rect class="water" y="62" width="100" height="70"/></g>
+  <path class="edge" d="M50 4C50 4 12 50 12 81a38 38 0 0 0 76 0C88 50 50 4 50 4Z" fill="none" stroke-width="9" stroke-linejoin="round"/>
+</svg>
