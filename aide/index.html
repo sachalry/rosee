@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Aide · rosée</title>
 <meta name="theme-color" content="#eef4f2">
-<link rel="icon" href="../assets/favicon.svg?v=20261213k" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon.svg?v=20261214j" type="image/svg+xml">
 <script>(function(){var h=document.documentElement;try{if(!sessionStorage.getItem("rosee.intro"))h.classList.add("intro");else if(sessionStorage.getItem("rosee.tide")==="1")h.classList.add("tide")}catch(e){}setTimeout(function(){h.classList.remove("intro","tide")},4000)})();</script>
-<link rel="stylesheet" href="../assets/style.css?v=20261213k">
+<link rel="stylesheet" href="../assets/style.css?v=20261214j">
 </head>
 <body data-page="help">
 <main>
@@ -29,6 +29,7 @@
       <a href="#compensation">Compensation S1 / S2</a>
       <a href="#verifier">Vérifier un résultat</a>
       <a href="#faq">Questions fréquentes</a>
+      <a href="#coefs">Comprendre les coefficients</a>
       <button class="btn" type="button" onclick="Tutorial.open()">Revoir le tutoriel</button>
     </nav>
 
@@ -55,6 +56,9 @@
         <h2>Comment c'est organisé</h2>
         <p>Une année compte <strong>deux semestres</strong>. Chaque semestre est découpé en <strong>UE</strong> (unités d'enseignement), et chaque UE regroupe plusieurs <strong>ECUE</strong> : les matières qui reçoivent une note.</p>
         <p>Ce sont les UE qui se valident et qui rapportent les crédits ECTS. Une matière seule ne se valide pas : elle compte dans son UE.</p>
+        <p>Dans une matière, chaque <strong>évaluation</strong> (test Moodle, contrôle, partiel…) pèse un pourcentage, affiché au-dessus de sa case. La note de la matière est la moyenne de ses évaluations selon ces pourcentages.</p>
+        <p class="formula">Test 15 (20 %), Contrôle 11 (20 %), Partiel 9 (60 %) → (15×20 + 11×20 + 9×60) ÷ 100 = 10,6</p>
+        <p>Les rattrapages ne sont pas listés : ils remplacent une note, ils ne s'y ajoutent pas.</p>
       </section>
 
       <section class="glass-2" id="moyenne">
@@ -142,18 +146,32 @@
           <details><summary>Le résultat affiché est-il officiel ?</summary><p>Non. C'est une estimation fondée sur le règlement. Seuls tes résultats publiés et la décision du jury font foi.</p></details>
         </div>
       </section>
+
+      <section class="glass-2" id="coefs">
+        <h2>Comprendre les coefficients</h2>
+        <p>Un coefficient dit <strong>combien une note compte par rapport aux autres</strong>, pas sur combien elle est notée. Il y en a à deux niveaux :</p>
+        <ul>
+          <li><strong>dans une matière</strong>, chaque évaluation pèse un pourcentage (Test 20 %, Partiel 60 %…) ;</li>
+          <li><strong>dans une UE</strong>, chaque matière a un coefficient : sa part est son coef divisé par la somme des coefs de l'UE.</li>
+        </ul>
+        <p>Pour savoir ce que pèse une évaluation dans l'UE, on multiplie les deux :</p>
+        <p class="formula">poids dans l'UE = % de l'évaluation × coef de la matière ÷ Σ coefs de l'UE</p>
+        <p>Les graphiques ci-dessous sont calculés à partir de la maquette de ta promo.</p>
+        <div id="coef-viz" class="cz"></div>
+      </section>
     </div>
   </div>
 </main>
-<script src="../assets/vendor/gsap.min.js?v=20261213k"></script>
-<script src="../assets/loader.js?v=20261213k"></script>
-<script src="../assets/transition.js?v=20261213k"></script>
-<script src="../assets/vendor/ScrollTrigger.min.js?v=20261213k"></script>
-<script src="../assets/vendor/SplitText.min.js?v=20261213k"></script>
-<script src="../assets/vendor/lenis.min.js?v=20261213k"></script>
-<script src="../config.js?v=20261213k"></script>
-<script src="../assets/core.js?v=20261213k"></script>
-<script src="../assets/assistant.js?v=20261213k"></script>
-<script src="../assets/site.js?v=20261213k"></script>
+<script src="../assets/vendor/gsap.min.js?v=20261214j"></script>
+<script src="../assets/loader.js?v=20261214j"></script>
+<script src="../assets/transition.js?v=20261214j"></script>
+<script src="../assets/vendor/ScrollTrigger.min.js?v=20261214j"></script>
+<script src="../assets/vendor/SplitText.min.js?v=20261214j"></script>
+<script src="../assets/vendor/lenis.min.js?v=20261214j"></script>
+<script src="../config.js?v=20261214j"></script>
+<script src="../assets/core.js?v=20261214j"></script>
+<script src="../assets/assistant.js?v=20261214j"></script>
+<script src="../assets/site.js?v=20261214j"></script>
+<script src="../assets/coefs.js?v=20261214j"></script>
 </body>
 </html>

@@ -22,7 +22,7 @@
       if (st.done === st.n && !st.failed) s += `<p>Semestre validé, bravo.</p>`;
       return s;
     });
-    return parts.join("") + link("calculateur/", "Ouvrir le Calculateur");
+    return parts.join("") + link("bilan/", "Voir le bilan complet");
   }
 
   function targets() {
@@ -33,7 +33,7 @@
       const need = GC.neededForUe(sem, ue);
       rows.push({ name: ue.name, sem: sem.name, need, started: r.avg != null });
     }
-    if (!rows.some(r => r.started)) return `<p>Saisis d'abord quelques notes : je pourrai alors te dire quoi viser dans chaque UE.</p>` + link("calculateur/", "Saisir mes notes");
+    if (!rows.some(r => r.started)) return `<p>Saisis d'abord quelques notes : je pourrai alors te dire quoi viser dans chaque UE.</p>` + link("saisie/", "Lancer la saisie guidée");
     const lines = rows.filter(r => r.started).sort((a, b) => b.need - a.need).slice(0, 5).map(r => {
       const v = r.need === 0 ? "assurée" : r.need === Infinity ? "hors d'atteinte" : `vise <b>${fmt(r.need)}</b>`;
       return `<li>${esc(r.name)} : ${v}</li>`;

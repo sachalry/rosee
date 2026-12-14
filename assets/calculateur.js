@@ -18,24 +18,59 @@ function updateOverview(view, sem, items, head) {
   });
 }
 
-function ueHead(ue, right) {
-  return `<header class="ue-head">
-    ${dropGauge(`Jauge de ${ue.name}`)}
-    <div class="ue-title"><h2>${GC.esc(ue.name)}</h2><p class="meta">${ue.type === "sae" ? "UE SAE" : "UE Ressources"} · ${ue.ects} ECTS</p></div>
-    ${right}</header>`;
+/* Carte d'UE dépliable : l'en-tête reste visible (jauge, moyenne, statut), les matières se déplient au clic. */
+function ueCard(sem, ue, right) {
+  const id = `${sem.id}/${ue.id}`, open = Disclosure.isOpen(id), bid = `ub-${sem.id}-${ue.id}`;
+  return `<article class="ue glass-2${open ? " is-open" : ""}" data-ue="${GC.esc(ue.id)}" data-reveal>
+    <header class="ue-head">
+      ${dropGauge(`Jauge de ${ue.name}`)}
+      <div class="ue-title">
+        <h2><button type="button" class="ue-toggle" data-disc="${GC.esc(id)}" aria-expanded="${open}" aria-controls="${bid}">
+          <span>${GC.esc(ue.name)}</span>${icon("chevron", "ic chev")}</button></h2>
+        <p class="meta">${ue.type === "sae" ? "UE SAE" : "UE Ressources"} · ${ue.ects} ECTS · ${ue.ecues.length} matière${ue.ecues.length > 1 ? "s" : ""} · <span data-o="count"></span></p>
+      </div>
+      ${right}</header>
+    <div class="ue-body" id="${bid}"${open ? "" : " hidden"}><div class="rows">${ue.ecues.map(ec => ecueRow(sem, ue, ec)).join("")}</div></div>
+    <p class="ue-note" data-o="note"></p>
+  </article>`;
 }
 
-function ecueRow(sem, ue, ec, extra = "") {
-  return `<div class="row" data-ec="${GC.esc(ec.id)}">
+const ueTools = () => `<div class="ue-tools"><button type="button" class="btn ghost" data-all="1">${icon("chevron")}Tout déplier</button>
+  <button type="button" class="btn ghost" data-all="0">${icon("chevron", "ic up")}Tout replier</button></div>`;
+
+/* Une matière à plusieurs évaluations se déplie pour montrer ses notes ; sinon la case est sur la ligne. */
+function ecueRow(sem, ue, ec) {
+  const multi = ec.evals.length > 1;
+  const pct = ec.evals.reduce((t, v) => t + v.coef, 0) === 100; // pondérations en % (fichier des évaluations)
+  const id = `${sem.id}/${ue.id}/${ec.id}`, open = multi && Disclosure.isOpen(id), pid = `ev-${sem.id}-${ue.id}-${ec.id}`;
+  const meta = `coef ${GC.fmtCoef(ec.coef)}${ec.seuil ? ` · seuil ${GC.fmtCoef(ec.seuil)}` : ""}${multi ? ` · <span data-o="count"></span>` : ""}`;
+  const field = (v) => `<label class="field"><span title="${GC.esc([v.detail || v.name, v.type].filter(Boolean).join(" · "))}"><b>${GC.esc(v.name)}</b>
+      <i>${pct ? `${GC.fmtCoef(v.coef)} %` : `×${GC.fmtCoef(v.coef)}`}</i></span>
+      ${gradeInput(GC.key(sem.id, ue.id, ec.id, v.id), `${ec.name}, ${v.name}`)}</label>`;
+  return `<div class="row${multi ? " has-evals" : ""}${open ? " is-open" : ""}" data-ec="${GC.esc(ec.id)}">
     <div class="row-main">
-      <span class="name">${GC.esc(ec.name)}</span>
-      <span class="meta">coef ${GC.fmtCoef(ec.coef)}${ec.seuil ? ` · seuil ${GC.fmtCoef(ec.seuil)}` : ""}</span>
+      ${multi ? `<button type="button" class="row-toggle name" data-disc="${GC.esc(id)}" aria-expanded="${open}" aria-controls="${pid}">${GC.esc(ec.name)}</button>`
+              : `<span class="name">${GC.esc(ec.name)}</span>`}
+      <span class="meta">${meta}</span>
       ${gradeBar(ec)}
     </div>
-    <div class="row-inputs">${ec.evals.map(v => `<label class="field">${ec.evals.length > 1 ? `<span>${GC.esc(v.name)} <i>×${v.coef}</i></span>` : ""}
-      ${gradeInput(GC.key(sem.id, ue.id, ec.id, v.id), `${ec.name} ${ec.evals.length > 1 ? v.name : ""}`)}</label>`).join("")}</div>
-    <div class="row-side mono" data-o="side">${extra}</div>
+    <div class="row-inputs">${multi ? icon("chevron", "ic chev") : gradeInput(GC.key(sem.id, ue.id, ec.id, ec.evals[0].id), ec.name)}</div>
+    <div class="row-side mono" data-o="side"></div>
+    ${multi ? `<div class="row-evals" id="${pid}"${open ? "" : " hidden"}><div class="evals-grid">${ec.evals.map(field).join("")}</div></div>` : ""}
   </div>`;
+}
+
+/* Compteurs « notes saisies » de l'UE et de chaque matière, visibles même replié. */
+function syncCounts(card, sem, ue) {
+  const notes = (k, t) => `${k}/${t} note${t > 1 ? "s" : ""}`;
+  let n = 0, t = 0;
+  for (const ec of ue.ecues) {
+    const k = ec.evals.filter(v => GC.get(GC.key(sem.id, ue.id, ec.id, v.id)) != null).length;
+    n += k; t += ec.evals.length;
+    const c = card.querySelector(`[data-ec="${CSS.escape(ec.id)}"] [data-o="count"]`);
+    if (c) c.textContent = notes(k, ec.evals.length);
+  }
+  card.querySelector('.ue-head [data-o="count"]').textContent = notes(n, t);
 }
 
 if (document.body.dataset.page === "calc") (() => {
@@ -47,12 +82,8 @@ if (document.body.dataset.page === "calc") (() => {
   document.getElementById("databar").replaceWith(dataBar(draw));
 
   function drawSemester(s) {
-    view.innerHTML = overviewHTML(s, "calc") + `<div class="ue-list">${s.ues.map(ue => `
-      <article class="ue glass-2" data-ue="${esc(ue.id)}" data-reveal>
-        ${ueHead(ue, `<div class="ue-score"><div><span class="mono-xl" data-o="avg">–</span><span class="unit">/20</span></div><span data-o="status"></span></div>`)}
-        <div class="rows">${ue.ecues.map(ec => ecueRow(s, ue, ec)).join("")}</div>
-        <p class="ue-note" data-o="note" hidden></p>
-      </article>`).join("")}</div>`;
+    view.innerHTML = overviewHTML(s, "calc") + ueTools() + `<div class="ue-list">${s.ues.map(ue =>
+      ueCard(s, ue, `<div class="ue-score"><div><span class="mono-xl" data-o="avg">–</span><span class="unit">/20</span></div><span data-o="status"></span></div>`)).join("")}</div>`;
     update(s);
     reveal(view);
   }
@@ -67,6 +98,7 @@ if (document.body.dataset.page === "calc") (() => {
       countTo(card.querySelector('[data-o="avg"]'), r.avg);
       card.querySelector('[data-o="status"]').innerHTML = GC.pill(r.status);
       card.dataset.tone = t;
+      syncCounts(card, s, ue);
 
       ue.ecues.forEach((ec, i) => {
         const row = card.querySelector(`[data-ec="${CSS.escape(ec.id)}"]`);
@@ -103,7 +135,9 @@ if (document.body.dataset.page === "calc") (() => {
     const sems = cfg.semesters, stats = sems.map(GC.semStats);
     const [s1, s2] = sems, [st1, st2] = stats;
     const rows = s1.ues.map((u, i) => {
-      const j = s2.ues.findIndex(x => x.id === u.id);
+      const base = (x) => x.name.replace(/\s*S\d+\s*$/i, "").trim().toLowerCase();
+      let j = s2.ues.findIndex(x => x.id === u.id);
+      if (j < 0) j = s2.ues.findIndex(x => base(x) === base(u));
       const a1 = st1.res[i].avg, a2 = j >= 0 ? st2.res[j].avg : null;
       return { u, a1, a2, m: a1 != null && a2 != null ? (a1 + a2) / 2 : null };
     });
@@ -132,6 +166,7 @@ if (document.body.dataset.page === "calc") (() => {
   function draw() { tabs.current === "__year" ? drawYear() : drawSemester(sem()); }
 
   bindGradeInputs(view, () => update(sem()));
+  Disclosure.bind(view);
   tabs.onChange(draw);
   draw();
 })();

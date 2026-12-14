@@ -143,6 +143,12 @@ const ICON = {
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   x: '<path d="M6 6l12 12M18 6 6 18"/>',
 };
+ICON.chevron = '<path d="m6 9 6 6 6-6"/>';
+ICON.pen = '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/>';
+ICON.sum = '<path d="M5 20v-8M12 20V5M19 20v-5M3 20h18"/>';
+ICON.play = '<path d="M8 5.5v13a.5.5 0 0 0 .77.42l10-6.5a.5.5 0 0 0 0-.84l-10-6.5A.5.5 0 0 0 8 5.5Z"/>';
+ICON.print = '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>';
+ICON.check = '<path d="m5 12.5 4.5 4.5L19 7.5"/>';
 const icon = (n, cls = "ic") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
 
 /* ---------- la goutte : logo et jauge ---------- */
@@ -276,7 +282,9 @@ function toast(msg) {
   const links = [
     [pageURL(""), "home", "Accueil", "home"],
     [pageURL("calculateur/"), "calc", "Calculateur", "calc"],
+    [pageURL("saisie/"), "entry", "Saisie", "pen"],
     [pageURL("prevision/"), "predict", "Prévision", "target"],
+    [pageURL("bilan/"), "summary", "Bilan", "sum"],
     [pageURL("aide/"), "help", "Aide", "help"],
   ];
   const header = document.createElement("header");
@@ -363,6 +371,46 @@ function reveal(root = document) {
   const t = gsap.from(els, { y: 18, opacity: 0, duration: 0.6, stagger: 0.06, clearProps: "transform,opacity", paused: !!window.__roseeCover });
   if (window.__roseeCover) onReveal(() => t.play());
 }
+
+/* ---------- sous-catégories dépliables (UE, matières) ----------
+   Un bouton [data-disc="id"] avec aria-controls ouvre ou ferme son panneau. L'état est retenu. */
+const Disclosure = (() => {
+  const KEY = "rosee.open";
+  let open;
+  try { open = new Set(JSON.parse(store.get(KEY) || "[]")); } catch { open = new Set(); }
+  const save = () => store.set(KEY, JSON.stringify([...open]));
+  const isOpen = (id) => open.has(id);
+  function set(btn, on, animate = true) {
+    const panel = document.getElementById(btn.getAttribute("aria-controls"));
+    if (!panel || (btn.getAttribute("aria-expanded") === "true") === on) return;
+    btn.setAttribute("aria-expanded", String(on));
+    btn.closest(".row, .ue")?.classList.toggle("is-open", on);
+    on ? open.add(btn.dataset.disc) : open.delete(btn.dataset.disc);
+    save();
+    if (!window.gsap || !animate) { panel.hidden = !on; return; }
+    gsap.killTweensOf(panel);
+    if (on) {
+      panel.hidden = false;
+      gsap.fromTo(panel, { height: 0, opacity: 0, overflow: "hidden" },
+        { height: "auto", opacity: 1, duration: 0.45, ease: "power3.out", clearProps: "height,opacity,overflow" });
+    } else {
+      gsap.to(panel, { height: 0, opacity: 0, overflow: "hidden", duration: 0.3, ease: "power2.inOut",
+        onComplete: () => { panel.hidden = true; gsap.set(panel, { clearProps: "height,opacity,overflow" }); } });
+    }
+  }
+  function bind(root) {
+    root.addEventListener("click", (e) => {
+      const all = e.target.closest("[data-all]");
+      if (all) { root.querySelectorAll("button[data-disc]").forEach(b => set(b, all.dataset.all === "1", false)); return; }
+      // toute la zone est cliquable : l'en-tête d'UE ou la ligne de la matière (sauf ses cases de notes)
+      if (e.target.closest("input, label, a, .row-evals, [data-all]")) return;
+      const zone = e.target.closest(".ue-head, .row.has-evals");
+      const b = zone?.querySelector("button[data-disc]");
+      if (b && root.contains(b)) set(b, b.getAttribute("aria-expanded") !== "true");
+    });
+  }
+  return { isOpen, set, bind };
+})();
 
 /* ---------- tutoriel (première visite) ---------- */
 const Tutorial = (() => {

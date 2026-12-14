@@ -7,12 +7,8 @@
 
   function draw() {
     const s = sem();
-    view.innerHTML = overviewHTML(s, "predict") + `<div class="ue-list">${s.ues.map(ue => `
-      <article class="ue glass-2" data-ue="${esc(ue.id)}" data-reveal>
-        ${ueHead(ue, `<div class="ue-score"><span class="label" data-o="tlabel">À viser</span><div class="mono-xl" data-o="target">–</div><span data-o="tpill"></span></div>`)}
-        <div class="rows">${ue.ecues.map(ec => ecueRow(s, ue, ec)).join("")}</div>
-        <p class="ue-note" data-o="note"></p>
-      </article>`).join("")}</div>`;
+    view.innerHTML = overviewHTML(s, "predict") + ueTools() + `<div class="ue-list">${s.ues.map(ue =>
+      ueCard(s, ue, `<div class="ue-score"><span class="label" data-o="tlabel">À viser</span><div class="mono-xl" data-o="target">–</div><span data-o="tpill"></span></div>`)).join("")}</div>`;
     update();
     reveal(view);
   }
@@ -54,6 +50,7 @@
       item.segTip = `${esc(ue.name)} · ${ue.ects} ECTS`;
       items.push(item);
       card.dataset.state = state;
+      syncCounts(card, s, ue);
       setDrop(card.querySelector(".drop"), r.avg, state === "lost" ? "bad" : state === "safe" ? "ok" : "info");
       if (state === "safe") safe++; else if (state === "open") open++; else lost++;
 
@@ -75,6 +72,7 @@
   }
 
   bindGradeInputs(view, update);
+  Disclosure.bind(view);
   tabs.onChange(draw);
   draw();
 })();

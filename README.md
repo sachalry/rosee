@@ -25,7 +25,9 @@ rosée applique ces règles à ta place. Tu saisis les notes que tu as déjà, e
 |---|---|
 | **Accueil** (`index.html`) | Présente le site et ses règles en un coup d'œil |
 | **Calculateur** (`calculateur/`) | Saisie des notes par semestre : moyenne de chaque UE, notes seuils, statut (validée, FX, F) et ECTS. Un onglet *Année* apparaît dès qu'il y a deux semestres |
+| **Saisie guidée** (`saisie/`) | Saisie en plein écran, une note à la fois, matière par matière, avec la moyenne qui se met à jour en direct. On choisit le semestre, les UE et « seulement les notes manquantes » ou « toutes » |
 | **Prévision** (`prevision/`) | Note minimale à obtenir sur chaque note manquante pour valider chaque UE |
+| **Bilan** (`bilan/`) | Toutes les données sur une page : ECTS de l'année, notes saisies, chaque UE et chaque matière avec ses notes, compensation S1 / S2. Imprimable ou exportable en PDF |
 | **Aide** (`aide/`) | Explication de chaque calcul avec des exemples à refaire à la main, plus une FAQ |
 
 Et aussi :
@@ -61,19 +63,27 @@ Le site est 100 % statique : n'importe quel hébergeur convient (GitHub Pages, N
 
 Publie uniquement ces fichiers :
 ```
-index.html  calculateur/  prevision/  aide/  config.js  assets/
+index.html  calculateur/  saisie/  prevision/  bilan/  aide/  config.js  assets/
 ```
 Ne publie pas `tools/`, les CSV ni le PDF du règlement.
 
 ## Mettre à jour les coefficients (chaque semestre)
 
-Les coefficients et les notes seuils viennent de la maquette pédagogique, exportée en CSV. Le script `tools/build_config.py` la convertit en `config.js` :
+Le script `tools/build_config.py` assemble `config.js` à partir de deux sources de l'école :
+
+- **une maquette par semestre** (`maquette_s01.csv`, `maquette_s02.csv`…) : UE, type (Ressources / SAÉ), ECTS, ECUE, coefficient, note seuil. La colonne « UE Code » est facultative ; sans elle, le semestre est lu dans le nom du fichier ;
+- **le fichier des évaluations** (`grading.csv`) : pour chaque cours, ses évaluations et leur pondération en %.
 
 ```bash
-python3 tools/build_config.py maquette_s01.csv maquette_s02.csv -o config.js
+python3 tools/build_config.py maquette_s01.csv maquette_s02.csv --grading grading.csv -o config.js
 ```
 
-Colonnes attendues dans le CSV : UE, type (Ressources / SAE), ECTS, ECUE, coefficient, note seuil.
+Le script affiche le rattachement de chaque ECUE à son cours, par code si la maquette en a, sinon par ressemblance du libellé. Il signale aussi :
+- les notes seuils vides : il reprend celle de l'UE, ou 10 pour une SAÉ ;
+- les ECTS qui diffèrent d'une ligne à l'autre ;
+- les cours du fichier d'évaluations qui ne sont dans aucune maquette.
+
+Une ECUE sans évaluation garde une seule note. Les évaluations à 0 % (rattrapages) sont ignorées.
 
 Après la génération :
 1. Vérifie le résultat dans le Calculateur.
@@ -108,13 +118,17 @@ Le détail, avec des exemples, est sur la page Aide.
 ```
 ├── index.html             # accueil
 ├── calculateur/index.html
+├── saisie/index.html
 ├── prevision/index.html
+├── bilan/index.html
 ├── aide/index.html
-├── config.js              # maquette générée : UE, ECUE, coefficients, seuils
+├── config.js              # généré : UE, ECUE, évaluations, coefficients, seuils
 ├── assets/
 │   ├── core.js            # moteur de calcul, stockage, composants partagés
 │   ├── calculateur.js     # page Calculateur
 │   ├── prevision.js       # page Prévision
+│   ├── saisie.js          # saisie guidée en plein écran
+│   ├── bilan.js           # page Bilan
 │   ├── site.js            # animations de l'accueil et de l'aide
 │   ├── assistant.js       # assistant dans la goutte
 │   ├── loader.js          # animation d'ouverture « Perles de rosée »
@@ -123,7 +137,7 @@ Le détail, avec des exemples, est sur la page Aide.
 │   ├── fonts/             # Sora, Figtree, IBM Plex Mono
 │   └── vendor/            # GSAP, ScrollTrigger, SplitText, Lenis
 └── tools/
-    └── build_config.py    # CSV de maquette → config.js
+    └── build_config.py    # maquettes + évaluations (CSV) → config.js
 ```
 
 ## Technologies
